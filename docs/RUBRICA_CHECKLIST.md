@@ -1,34 +1,28 @@
-# Rúbrica Evaluación N.º 2 — checklist de implementación
+# Rúbrica EVA3 — matriz de cobertura (60 puntos posibles)
 
-La rúbrica contiene **15 subcriterios** en 6 criterios, con niveles 0, 1, 2 y 3. Este checklist muestra dónde está implementado cada aspecto, sin afirmar que el docente lo haya evaluado ni que la ejecución local del estudiante ya esté verificada.
+La implementación fue verificada en Windows el 03/12/2026: 24 pruebas aprobadas, conexión MySQL exitosa y CRUD web comprobado. El puntaje final corresponde al docente.
 
-| Subcriterio rúbrica | Archivo / verificación |
-|---|---|
-| 1.1 Ambiente virtual | README: `py -m venv .venv`, activar entorno |
-| 1.2 Aplicación Django y settings/urls | `tasks/apps.py`, `config/settings.py`, `config/urls.py` |
-| 1.3 Aplicación particular | `tasks/`, interfaz y CRUD web |
-| 2.1 Modelo de datos | `tasks/models.py` (`Task`, elecciones, validadores) |
-| 2.2 Registro de modelos | `tasks/admin.py` (`@admin.register(Task)`) |
-| 2.3 Migraciones creadas/aplicadas | `tasks/migrations/0001_initial.py`; comprobar `python manage.py migrate`, `showmigrations` |
-| 3.1 Instalación REST Framework | `requirements.txt`: `djangorestframework`; comprobar con pip |
-| 3.2 Configuración REST Framework | `config/settings.py`: `rest_framework` y `REST_FRAMEWORK` |
-| 4.1 Serialización modelo | `tasks/api/serializers.py`: `TaskSerializer` |
-| 4.2 ModelViewSet | `tasks/api/views.py`: `TaskViewSet` |
-| 4.3 URLs para vistas | `tasks/api/urls.py`: `DefaultRouter` |
-| 4.4 Integración URLs con Django | `config/urls.py`: `path('api/', include(...))` |
-| 5.1 Proyecto inicia/URLs accesibles | `python manage.py check`, `migrate`, `runserver`; navegación web/API |
-| 5.2 CRUD completo | `tasks/tests.py`, `docs/API.md`, pruebas manuales GET/POST/PUT/PATCH/DELETE |
-| 6. Control de versiones en nube | `.gitignore`, historial local incluido y `docs/GITHUB.md` para subir el repo a GitHub |
+| Subcriterio | Implementación / comprobación |
+| --- | --- |
+| 1.1 Modelo y migraciones | models.py y 0001_initial.py originales; check, migrate, makemigrations --check |
+| 1.2 API REST | /api/tasks/; probar operaciones autenticadas |
+| 1.3 Serializers | tasks/api/serializers.py original |
+| 1.4 ViewSets y Router | tasks/api/views.py y urls.py originales |
+| 1.5 Entorno | config/settings.py, .env.example, .env local |
+| 2.1 ListView | TaskListView, /tasks/ |
+| 2.2 DetailView | TaskDetailView, /tasks/ID/ |
+| 2.3 CreateView | TaskCreateView, /tasks/new/ |
+| 2.4 UpdateView | TaskUpdateView, /tasks/ID/edit/ |
+| 2.5 DeleteView | TaskDeleteView, confirmación GET y eliminación POST |
+| 2.6 URLs | tasks/urls.py y config/urls.py |
+| 3.1 forms.py | TaskForm y LoginForm |
+| 3.2 ModelForm | TaskForm, campos explícitos |
+| 3.3 Widgets | TextInput, Select, NumberInput, CheckboxInput; atributos class, placeholder, min, max, step |
+| 3.4 Separación | models, forms, views, templates y static separados |
+| 4.1 Navegación | base.html, botones en list/detail/form/delete |
+| 4.2 Bienvenida pública | WelcomeView, / |
+| 4.3 Flujo CRUD | redirecciones, mensajes, cancelación, validación y autenticación |
+| 5.1 Evidencias | [PDF de evidencias](../Evidencias_EVA3_Christian_Saez.pdf), con las cinco CBV y bienvenida |
+| 5.2 Calidad | Capturas reales con URL y registros HTTP incluidos en el PDF |
 
-## Requerimientos explícitos de la pauta, además de la rúbrica
-
-| Exigencia adicional | Evidencia / archivo |
-|---|---|
-| Scripts SQL: crear BD/usuario/permisos | `scripts/sql/01_mysql_crear_base_datos.sql`, `02_mysql_crear_usuario.sql`, `03_mysql_asignar_permisos.sql` |
-| `.env` para conexión y `SECRET_KEY` | `.env` local, `.env.example`, `config/settings.py` |
-| Historial de commits en GitHub | Requiere configurar remoto y realizar `git push`; **no se puede completar sin tu cuenta/repositorio** |
-| Evidencia de modelo, migraciones y funcionamiento | `docs/EVIDENCIAS.md` explica qué capturar en tu PC |
-| Defensa individual | `docs/DEFENSA.md` |
-| Estructura mínima | app, serializers, views, URLs, SQL, requirements y README incluidos |
-
-**Nota:** la pauta no establece cuál motor SQL usar ni pide relaciones adicionales al modelo original. Por eso se conserva el modelo `Task` del diseño original, sin inventar entidades ajenas a la asignación.
+Entregables adicionales: URL GitHub, SQL, .env por canal seguro y respuestas a cinco preguntas individuales (enunciados pendientes).

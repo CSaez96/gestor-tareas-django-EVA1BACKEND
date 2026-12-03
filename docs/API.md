@@ -1,53 +1,25 @@
-# Guía de uso de la API REST
+# API REST — EVA3
 
-URL base: `http://127.0.0.1:8000/api/tasks/`. Antes de probar, ejecutar `python manage.py migrate` y `python manage.py runserver`.
+El contrato de EVA2 se conserva. Ahora se exige autenticación para todas las operaciones. Desde el navegador, inicia sesión en `/login/` y visita `/api/tasks/`; la sesión Django se comparte con DRF y los formularios de la interfaz navegable incluyen CSRF.
 
-## Navegador
-
-Abrir `http://127.0.0.1:8000/api/tasks/`. Django REST Framework habilita la interfaz Browsable API. Permite consultar y registrar tareas con formularios HTTP.
-
-## PowerShell (Windows)
+Pruebas PowerShell (solo localhost; no usar autenticación básica por HTTP en una red pública):
 
 ```powershell
 $base = 'http://127.0.0.1:8000/api/tasks/'
-
-# GET — Consultar lista
-Invoke-RestMethod -Uri $base -Method Get
-
-# POST — Crear
-$tarea = Invoke-RestMethod -Uri $base -Method Post -ContentType 'application/json' -Body '{"name":"Estudiar DRF","priority":"Alta","hours":"2.50","completed":false}'
-$tarea
+$cred = Get-Credential -Message 'Cuenta Django (no MySQL)'
+# PowerShell 7: -AllowUnencryptedAuthentication es únicamente para localhost.
+$auth = @{ Authentication = 'Basic'; Credential = $cred; AllowUnencryptedAuthentication = $true }
+Invoke-RestMethod @auth -Uri $base -Method Get
+$tarea = Invoke-RestMethod @auth -Uri $base -Method Post -ContentType 'application/json' -Body '{"name":"Prueba API EVA3","priority":"Alta","hours":"2.50","completed":false}'
 $id = $tarea.id
-
-# GET — Detalle
-Invoke-RestMethod -Uri "$base$id/" -Method Get
-
-# PUT — Reemplazo completo
-Invoke-RestMethod -Uri "$base$id/" -Method Put -ContentType 'application/json' -Body '{"name":"Estudiar API REST","priority":"Media","hours":"3.00","completed":false}'
-
-# PATCH — Actualización parcial
-Invoke-RestMethod -Uri "$base$id/" -Method Patch -ContentType 'application/json' -Body '{"completed":true}'
-
-# DELETE — Eliminar
-Invoke-RestMethod -Uri "$base$id/" -Method Delete
+Invoke-RestMethod @auth -Uri "$base$id/" -Method Get
+Invoke-RestMethod @auth -Uri "$base$id/" -Method Put -ContentType 'application/json' -Body '{"name":"Editar API","priority":"Media","hours":"3.00","completed":false}'
+Invoke-RestMethod @auth -Uri "$base$id/" -Method Patch -ContentType 'application/json' -Body '{"completed":true}'
+Invoke-RestMethod @auth -Uri "$base$id/" -Method Delete
 ```
 
-Códigos esperados: GET `200`; POST `201`; PUT/PATCH `200`; DELETE `204`; datos inválidos `400`; ID inexistente `404`; método no soportado `405`.
+En Windows PowerShell 5.1 utiliza preferentemente la API navegable o Postman con Basic Auth. No guardes contraseñas en scripts ni capturas.
 
-## Reglas de validación
+Códigos esperados con autenticación: GET 200, POST 201, PUT/PATCH 200, DELETE 204, datos inválidos 400, ID inexistente 404 y métodos no soportados 405. Sin credenciales, DRF normalmente responde 403 con su configuración de sesiones predeterminada.
 
-- `name`: texto no vacío de hasta 100 caracteres (se recortan espacios iniciales/finales).
-- `priority`: exactamente `Alta`, `Media` o `Baja`; en POST, si se omite se usa `Media`.
-- `hours`: número con hasta 6 dígitos en total, 2 decimales, mayor o igual que cero.
-- `completed`: verdadero o falso; en POST es opcional y asume `false`.
-- `id`, `created_at`, `updated_at`: campos generados en el servidor, solo lectura.
-
-## Qué hace cada archivo
-
-1. `tasks/models.py`: describe el registro persistido.
-2. `tasks/api/serializers.py`: convierte el registro Django a JSON y valida las entradas.
-3. `tasks/api/views.py`: `TaskViewSet(ModelViewSet)` implementa las cinco operaciones requeridas.
-4. `tasks/api/urls.py`: `DefaultRouter` genera las rutas REST automáticamente.
-5. `config/urls.py`: integra el router bajo `/api/`.
-
-**Seguridad:** por requisitos académicos es una API abierta para localhost. No publicar tal como está.
+Campos: name (hasta 100 caracteres, no vacío), priority (Alta/Media/Baja), hours (6 dígitos, 2 decimales, no negativo), completed (booleano). ID y fechas son de solo lectura. Se conserva el serializer original, incluidos sus campos obligatorios y validaciones.

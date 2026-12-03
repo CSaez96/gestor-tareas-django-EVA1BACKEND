@@ -1,60 +1,70 @@
-"""Interfaz web original, ahora conectada a la base de datos."""
-from django.contrib import messages
+"""Interfaz web de EVA3: vistas genéricas nativas de Django."""
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q
-from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.shortcuts import render
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
 from .forms import TaskForm
 from .models import Task
 
 
-def task_manager(request):
-    form = TaskForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        task = form.save()
-        messages.success(request, "Tarea guardada correctamente en la base de datos.")
-        return redirect(f"/?added={task.pk}")
-
-    stats = Task.objects.aggregate(
-        total=Count("pk"), completed=Count("pk", filter=Q(completed=True))
-    )
-    total = stats["total"]
-    completed = stats["completed"]
-
-    # Se muestra el resultado recién registrado sin volver a ejecutar el POST.
-    added_id = request.GET.get("added", "")
-    result = Task.objects.filter(pk=added_id).first() if added_id.isdecimal() else None
-    return render(request, "tasks/task_manager.html", {
-        "form": form,
-        "tasks": Task.objects.all(),
-        "task_result": result,
-        "total_tasks": total,
-        "completed_tasks": completed,
-        "pending_tasks": total - completed,
-        "completion_percentage": round(completed * 100 / total, 1) if total else 0,
-    })
+class WelcomeView(TemplateView):
+    template_name = "tasks/welcome.html"
 
 
-def edit_task(request, pk):
-    task = get_object_or_404(Task, pk=pk)
-    form = TaskForm(request.POST or None, instance=task)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Tarea actualizada correctamente.")
-        return redirect("task_manager")
-    return render(request, "tasks/task_edit.html", {"form": form, "task": task})
+class AboutView(LoginRequiredMixin, TemplateView):
+    template_name = "tasks/about.html"
 
 
-@require_POST
-def delete_task(request, pk):
-    task = get_object_or_404(Task, pk=pk)
-    task.delete()
-    messages.success(request, "Tarea eliminada correctamente.")
-    return redirect("task_manager")
+class TaskListView(LoginRequiredMixin, ListView):
+    model = Task
+    context_object_name = "tasks"
+    template_name = "tasks/task_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        stats = Task.objects.aggregate(total=Count("pk"), completed=Count("pk", filter=Q(completed=True)))
+        total, completed = stats["total"], stats["completed"]
+        context.update(total_tasks=total, completed_tasks=completed,
+                       pending_tasks=total - completed,
+                       completion_percentage=round(completed * 100 / total, 1) if total else 0)
+        return context
 
 
-def about(request):
-    return render(request, "tasks/about.html")
+class TaskDetailView(LoginRequiredMixin, DetailView):
+    model = Task
+    context_object_name = "task"
+    template_name = "tasks/task_detail.html"
+
+
+class TaskCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    model = Task
+    form_class = TaskForm
+    template_name = "tasks/task_form.html"
+    success_url = reverse_lazy("task_manager")
+    success_message = "Tarea creada correctamente."
+    extra_context = {"page_title": "Nueva tarea", "submit_label": "Crear tarea"}
+
+
+class TaskUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = Task
+    form_class = TaskForm
+    template_name = "tasks/task_form.html"
+    success_url = reverse_lazy("task_manager")
+    success_message = "Tarea actualizada correctamente."
+    extra_context = {"page_title": "Editar tarea", "submit_label": "Guardar cambios"}
+
+
+class TaskDeleteView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
+    model = Task
+    context_object_name = "task"
+    template_name = "tasks/task_confirm_delete.html"
+    success_url = reverse_lazy("task_manager")
+    success_message = "Tarea eliminada correctamente."
+    # La consulta GET muestra la confirmación; solo POST elimina.
+    http_method_names = ["get", "post", "head", "options"]
 
 
 def custom_404(request, exception):

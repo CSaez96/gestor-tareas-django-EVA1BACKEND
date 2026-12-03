@@ -1,4 +1,4 @@
-"""Configuración de la Evaluación 2: Django + DRF y variables de entorno."""
+"""Configuración de la Evaluación 3: Django + DRF y variables de entorno."""
 import os
 from pathlib import Path
 
@@ -97,8 +97,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 REST_FRAMEWORK = {
-    # API abierta para pruebas académicas LOCALES; no desplegar públicamente sin autenticación.
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    # La API comparte los datos del CRUD; requiere autenticación.
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
         "rest_framework.renderers.BrowsableAPIRenderer",
@@ -109,5 +109,10 @@ LANGUAGE_CODE = "es-cl"
 TIME_ZONE = "America/Santiago"
 USE_I18N = True
 USE_TZ = True
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "task_manager"
+LOGOUT_REDIRECT_URL = "welcome"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

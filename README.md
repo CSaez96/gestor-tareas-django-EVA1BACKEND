@@ -1,134 +1,81 @@
-# Gestor de Tareas — Evaluación N.º 2 de Backend
+# Gestor de tareas — Programación Backend, EVA3
 
-**Asignatura:** Programación Backend · **Docente:** Erick Bailey Rebolledo  
-**Estudiante:** Christian Ignacio Sáez Sáez · **Modalidad:** individual
+Continuación de EVA1 y EVA2: Django 5.2, Django REST Framework y MySQL 8.4 LTS. El modelo `Task`, su migración, el serializer, el ViewSet, el router y los scripts SQL se conservan. La EVA3 incorpora un CRUD web mediante vistas genéricas de Django, formularios, navegación y autenticación.
 
-## Qué se entrega
+## Inicio en Windows
 
-Continuación del proyecto de Evaluación 1: conserva interfaz web, formulario, prioridades, cálculo de carga, estadísticas y página 404. La Evaluación 2 incorpora un modelo **Task** persistente, migración, Django REST Framework, `ModelSerializer`, `ModelViewSet`, `DefaultRouter` y CRUD completo con GET / POST / PUT / PATCH / DELETE, además de base de datos parametrizable, scripts SQL, pruebas y Git.
-
-**Base de datos:** SQLite para probar en cualquier PC; PostgreSQL o MariaDB para demostrar los scripts de creación de base de datos, usuario y permisos pedidos en la pauta. No se ha impuesto un motor que la pauta no especifica. Puedes elegir PostgreSQL o MariaDB antes de generar las evidencias finales.
-
-## 1. Inicio rápido en Windows / PowerShell
-
-Requisitos: Python 3.10 o superior, Git; para PostgreSQL/MariaDB necesitas instalar el servidor correspondiente.
+Desde PowerShell, en la carpeta que contiene `manage.py`. Si ya tienes un entorno virtual y MySQL configurados en la EVA2, reutilízalos. No vuelvas a crear la base ni cambies la contraseña del usuario MySQL si ya funciona.
 
 ```powershell
-cd ruta\a\gestor_tareas_django
-py -m venv .venv
+# Solo si no existe un entorno virtual:
+py -3.13 -m venv .venv
+# Si ya existe, omite la línea anterior.
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-> El ZIP trae un archivo `.env` configurado para pruebas **locales con SQLite** y una clave Django aleatoria de desarrollo. **No lo publiques ni lo subas a GitHub**. Si descargas el proyecto desde GitHub en vez del ZIP, crea tu propio `.env`: `Copy-Item .env.example .env` y reemplaza `DJANGO_SECRET_KEY` por una clave aleatoria segura.
->
-> Para generar una clave: `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`.
+Copia el `.env` funcional de EVA2 a esta carpeta. Si no lo tienes, copia `.env.example` a `.env`, genera una clave Django con el comando siguiente y configura DB_PASSWORD con la contraseña real de MySQL. No publiques `.env`.
 
 ```powershell
-python manage.py check
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+python manage.py check --database default
 python manage.py makemigrations --check --dry-run
 python manage.py migrate
 python manage.py test -v 2
+```
+
+Si es una instalación nueva, ejecuta los scripts SQL 01, 02 y 03 según `docs/INSTALACION_MYSQL_WINDOWS.md` antes de migrar. La cuenta de MySQL necesita también permisos sobre la base temporal de pruebas. Las migraciones de Django crean las tablas; no se necesita borrar ni recrear datos existentes.
+
+Si no tienes una cuenta de acceso de Django, crea una (la contraseña no se mostrará mientras escribes):
+
+```powershell
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Abrir **http://127.0.0.1:8000/** (interfaz), **http://127.0.0.1:8000/api/** (API), **http://127.0.0.1:8000/api/tasks/** (CRUD REST).
+Visita <http://127.0.0.1:8000/>. Usa la cuenta Django, no el usuario de MySQL. Si ya existe una cuenta Django, puedes iniciar sesión con ella. La cuenta de superusuario facilita la demostración y permite acceder al administrador; no es requisito para usar el CRUD.
 
-Si PowerShell impide activar el entorno, puedes ejecutar directamente `.\.venv\Scripts\python.exe` en los comandos o cambiar la política solo para la sesión: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+## Rutas web
 
-En macOS o Linux: `python3 -m venv .venv`, `source .venv/bin/activate` y continúa con los comandos `python`.
+| Ruta | Vista | Acceso |
+| --- | --- | --- |
+| `/` | WelcomeView | Público |
+| `/login/` | LoginView | Público para autenticación |
+| `/logout/` | LogoutView | POST con CSRF |
+| `/tasks/` | TaskListView | Autenticado |
+| `/tasks/new/` | TaskCreateView | Autenticado |
+| `/tasks/<pk>/` | TaskDetailView | Autenticado |
+| `/tasks/<pk>/edit/` | TaskUpdateView | Autenticado |
+| `/tasks/<pk>/delete/` | TaskDeleteView | Autenticado: GET confirma, POST elimina |
+| `/about/` | AboutView | Autenticado |
+| `/api/` y `/api/tasks/` | DRF Router y TaskViewSet | Autenticado |
+| `/admin/` | Django Admin | Personal autorizado |
 
-## 2. Usar una base SQL con usuario y permisos
+Todas las cinco CBV se implementan para `Task`, única entidad propia; no se omite ninguna. Las entidades internas de autenticación se administran mediante Django Admin y no forman parte del modelo de negocio. `TaskForm` define sus cuatro campos editables y widgets; fechas e ID son automáticos. LoginForm personaliza el formulario de autenticación.
 
-**Importante:** el motor SQL requiere un servicio instalado y configurado. Los scripts del proyecto están **listos para ejecutar**, pero sus contraseñas son intencionalmente marcadores que debes reemplazar. Ninguna contraseña real va en GitHub.
+## API acumulativa y seguridad
 
-### Opción A — PostgreSQL (recomendada)
+Se preserva el contrato JSON, modelo y rutas REST (GET, POST, PUT, PATCH, DELETE). Se cambia únicamente el requisito de acceso: `IsAuthenticated` evita que un visitante anónimo eluda la protección web a través de la API. DRF usa sesiones y autenticación básica por defecto; consultar `docs/API.md` para pruebas locales. Los formularios incluyen CSRF, y las contraseñas se gestionan con el sistema de Django. El espacio de tareas es compartido por los usuarios autenticados; no hay propiedad individual de tareas porque se conserva el modelo original. No desplegar con DEBUG=True ni Basic Auth sin HTTPS.
 
-1. Instala PostgreSQL y verifica que esté iniciado.
-2. Edita `scripts/sql/01_postgresql_crear_bd_usuario_permisos.sql`: reemplaza `REEMPLAZAR_CON_PASSWORD_SEGURA` por tu contraseña local segura. Usa una contraseña sin comillas simples para este script, o escápalas según SQL.
-3. Abre una terminal en la carpeta raíz y ejecuta (administrador PostgreSQL):
-   ```powershell
-   psql -U postgres -h localhost -f scripts/sql/01_postgresql_crear_bd_usuario_permisos.sql
-   ```
-4. Sustituye `.env` por una copia de `.env.postgresql.example` y cambia `DJANGO_SECRET_KEY` y `DB_PASSWORD`. El usuario y el nombre de base deben coincidir con el script. Si el puerto o el host son otros, ajústalos.
-5. Instala `requirements.txt`, ejecuta `python manage.py migrate` y `python manage.py test -v 2`.
+## Entrega y verificación
 
-El script crea la base `gestor_tareas_db`, el usuario `gestor_tareas_user`, asigna la propiedad de la base y otorga permisos. Se ejecuta solo una vez. Las tablas se crean **con migraciones Django**, no manualmente.
+- `docs/RUBRICA_CHECKLIST.md`: cobertura de los 20 criterios.
+- `docs/EVIDENCIAS.md`: secuencia para capturar evidencias auténticas con URL y terminal.
+- `docs/GITHUB.md`: actualizar el repositorio existente sin perder historial.
+- `docs/DEFENSA.md`: material de estudio; las cinco preguntas oficiales aún no se han recibido.
+- `docs/ESTADO_VERIFICACION.md`: alcance real de las comprobaciones.
+- `scripts/sql/`: scripts acumulativos de MySQL.
 
-### Opción B — MariaDB / MySQL
+El [PDF de evidencias de la EVA3](Evidencias_EVA3_Christian_Saez.pdf) reúne las capturas del navegador y los registros del servidor obtenidos el 3 de diciembre de 2026.
 
-1. Instala e inicia MariaDB o MySQL.
-2. Edita `scripts/sql/02_mariadb_crear_bd_usuario_permisos.sql` y reemplaza el marcador de contraseña.
-3. Ejecuta como administrador:
-   ```powershell
-   mysql -u root -p
-   ```
-   Dentro de MySQL, ejecuta `SOURCE ruta/absoluta/al/proyecto/scripts/sql/02_mariadb_crear_bd_usuario_permisos.sql;` (usa barras `/`, sin espacios en la ruta o con ruta apropiadamente entre comillas según tu cliente).
-4. `Copy-Item .env.mariadb.example .env -Force` y reemplaza clave Django y contraseña de BD.
-5. `pip install -r requirements-mariadb.txt`, `python manage.py migrate`, `python manage.py test -v 2`.
+## Resultados de verificación — 03/12/2026
 
-> MariaDB/MySQL utilizan el paquete `mysqlclient`; en algunos Windows se necesitan herramientas de compilación o un wheel compatible. Si la instalación falla, PostgreSQL es una alternativa respaldada por `requirements.txt`.
+- Entorno: Windows, Python 3.13.16, Django 5.2.20 y MySQL (`gestor_tareas_db`).
+- `python manage.py check`: sin problemas detectados.
+- Conexión MySQL: exitosa; migraciones aplicadas y sin cambios pendientes en el modelo.
+- `python manage.py test -v 2`: 24 pruebas aprobadas, 0 fallos y 0 errores (6,446 s), en `test_gestor_tareas_db`.
+- CRUD web: listado, detalle, creación, modificación y eliminación con confirmación verificados en navegador.
+- API: GET autenticado 200; GET sin sesión 403; operaciones REST cubiertas por pruebas automatizadas.
+- Acceso web sin sesión: redirección 302 al inicio de sesión.
 
-**Nota:** SQLite no admite el mismo modelo de `CREATE USER`/`GRANT` por tratarse de una BD basada en archivo. Para evidenciar los scripts SQL requeridos por la pauta, demuestra PostgreSQL o MariaDB además de las pruebas locales.
-
-## 3. Archivos y estructura
-
-```text
-config/
-  settings.py                 # dotenv, bases de datos, DRF, apps
-  urls.py                     # /admin/, /api/, /, /api-auth/
-tasks/
-  models.py                   # Task y validadores
-  migrations/0001_initial.py # Creación del modelo y restricción de horas
-  admin.py                    # Registro y búsqueda en Django Admin
-  forms.py                    # ModelForm web
-  views.py                    # Interfaz web con persistencia
-  urls.py                     # Rutas web
-  api/serializers.py          # TaskSerializer
-  api/views.py                # TaskViewSet
-  api/urls.py                 # DefaultRouter
-  tests.py                    # Tests modelos, web y API
-scripts/sql/                   # Scripts CREATE DATABASE / USER / GRANT
-templates/                     # Interfaz conservada y extendida
-docs/                          # API, defensa, rúbrica, GitHub y evidencias
-.env.example / .env.*.example # Plantillas públicas sin secretos
-.env                           # Solo LOCAL: excluido por .gitignore
-requirements.txt
-requirements-mariadb.txt
-```
-
-## 4. Endpoints CRUD
-
-| Operación | HTTP | Endpoint | Descripción |
-|---|---|---|---|
-| Listar | GET | `/api/tasks/` | Lista las tareas |
-| Detalle | GET | `/api/tasks/1/` | Consulta una tarea |
-| Crear | POST | `/api/tasks/` | Guarda un registro |
-| Reemplazar | PUT | `/api/tasks/1/` | Actualiza todos los campos editables |
-| Actualización parcial | PATCH | `/api/tasks/1/` | Modifica solo campos enviados |
-| Eliminar | DELETE | `/api/tasks/1/` | Elimina el registro |
-
-Ejemplo JSON de POST:
-
-```json
-{"name": "Preparar evaluación", "priority": "Alta", "hours": "3.00", "completed": false}
-```
-
-Campos de respuesta: `id`, `name`, `priority`, `hours`, `completed`, `created_at`, `updated_at`. `id`, fechas y horas de actualización son de solo lectura; las prioridades aceptadas son `Alta`, `Media` y `Baja`; `hours` es numérica, no negativa y con dos decimales. En POST, `name` y `hours` son obligatorios; `priority` es opcional (predeterminada `Media`) y `completed` es opcional (predeterminada `false`). Más ejemplos en [`docs/API.md`](docs/API.md).
-
-La interfaz web permite crear/consultar/editar/eliminar en `/`, y Django Admin permite gestionar tareas mediante `/admin/` (para usarlo ejecutar `python manage.py createsuperuser`).
-
-## 5. Evidencias, rúbrica y defensa
-
-- `docs/EVIDENCIAS.md`: lista de qué mostrar o fotografiar, sin inventar resultados.
-- `docs/RUBRICA_CHECKLIST.md`: relación de cada subcriterio con su implementación.
-- `docs/DEFENSA.md`: cinco preguntas con respuestas preparatorias para la defensa individual.
-- `docs/GITHUB.md`: cómo subir el proyecto sin filtrar `.env` y preservando el historial del repositorio previo.
-- `scripts/VERIFICAR_WINDOWS.ps1`: comandos para comprobar configuración, migraciones y pruebas.
-
-## 6. Advertencias y alcance
-
-La pauta solicita una API CRUD, pero no especifica autenticación. Por ello las rutas API usan `AllowAny` para **demostración local**. **No exponer este servidor a Internet ni utilizarlo en producción** sin autenticación, autorizaciones, HTTPS, secretos seguros y `DEBUG=False`.
-
-El ZIP se prepara con una estructura Git local que parte del ZIP recibido y agrega cambios de la evaluación 2; este historial reconstruido **no sustituye los commits ni el repositorio GitHub original**. El proyecto aún debe ejecutarse en tu computador con sus dependencias y con la base elegida para generar evidencias verificables.
+Los resultados corresponden a la copia EVA3 ejecutada localmente. Las instrucciones de instalación permiten reproducirlos. Entregar `.env` por separado y de forma segura según indique el docente.

@@ -1,13 +1,1 @@
-{% extends "base.html" %}
-{% block title %}Acerca del proyecto{% endblock %}
-{% block content %}
-<div class="card">
-    <h1>Acerca del proyecto</h1>
-    <p>Gestor de tareas académico, continuación de la Evaluación 1 de Programación Backend.</p>
-    <h2>Evaluación 1 conservada</h2>
-    <ul><li>Lógica Python: prioridades, estados, horas y clasificación de carga.</li><li>Vistas y rutas Django.</li><li>Plantillas HTML y página 404 personalizada.</li><li>Formularios con django-widget-tweaks.</li></ul>
-    <h2>Evaluación 2 incorporada</h2>
-    <ul><li>Modelo Task y migración a base de datos.</li><li>Serializador, ModelViewSet, router y API REST.</li><li>GET, POST, PUT, PATCH y DELETE.</li><li>Administración Django, variables de entorno y scripts SQL.</li><li>Pruebas automáticas y control de versiones con Git.</li></ul>
-    <p><a href="/api/tasks/">Probar los endpoints en el navegador</a></p>
-</div>
-{% endblock %}
+{% extends 'base.html' %}{% block title %}Acerca del proyecto{% endblock %}{% block content %}<div class="page-head"><div><p class="eyebrow">PROGRAMACIÓN BACKEND</p><h1>Acerca del proyecto</h1></div></div><section class="panel narrow"><h2>Evaluaciones 1 y 2</h2><p>Modelo Task, lógica de prioridades y horas, persistencia MySQL, migraciones, serializers, ViewSets, Router y API REST.</p><h2>Evaluación 3</h2><p>CRUD web con ListView, DetailView, CreateView, UpdateView y DeleteView. Formularios ModelForm, widgets, navegación y autenticación de Django.</p><div class="actions"><a class="btn" href="{% url 'task_manager' %}">Ver tareas</a><a class="btn secondary" href="{% url 'task-list' %}">Consultar API</a></div></section>{% endblock %}

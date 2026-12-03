@@ -1,34 +1,27 @@
-# Estado real de verificación (preparación del paquete)
+# Estado de verificación EVA3
 
-Esta hoja separa lo implementado de lo que **debes comprobar en tu equipo** antes de la entrega.
+## Verificación realizada el 3 de diciembre de 2026
 
-## Comprobaciones realizadas al preparar el ZIP
+Equipo del estudiante: Windows, entorno virtual con Python 3.13.16, Django 5.2.20, Django REST Framework 3.18.3 y mysqlclient 2.3.2.
 
-- Revisión del proyecto original de Evaluación 1: 21 archivos de base.
-- Elaboración de modelo, migración, configuraciones, serializers, vistas, router, CRUD web y scripts SQL.
-- Verificación sintáctica con Python `compileall` para todos los módulos: **correcta**.
-- Análisis sintáctico del código Python y presencia de archivos obligatorios: **correctos**.
-- Historial Git local reconstruido con commits diferenciados; `.env` **ignorado** por Git.
-- Se configuró MySQL 8.4 LTS como opción principal, `mysqlclient` en requisitos y una base temporal con permisos para ejecutar tests.
-- Se corrigieron los documentos y los scripts SQL específicos para MySQL.
+| Comprobación | Resultado observado |
+| --- | --- |
+| `python manage.py check` | Sin problemas (0 silenciados) |
+| Conexión a MySQL | Exitosa; base `gestor_tareas_db` |
+| `makemigrations --check --dry-run` | No changes detected |
+| `showmigrations` | Todas aplicadas, incluida tasks.0001_initial |
+| `migrate` | No migrations to apply |
+| `test -v 2` | 24 pruebas aprobadas, 0 fallos, 0 errores, 6,446 s |
+| Base de pruebas | `test_gestor_tareas_db`, creada y eliminada por Django |
+| Bienvenida y listado | GET 200 |
+| Creación, edición y eliminación web | POST 302 seguido de GET 200, con mensajes de éxito |
+| Detalle y formularios | GET 200 |
+| API autenticada | GET /api/ y GET /api/tasks/ 200 |
+| Acceso web anónimo | GET /tasks/ 302 al login |
+| API sin autenticación | GET /api/tasks/ 403 |
 
-## Pendiente de comprobar / no fingir evidencias
+La tarea de demostración ID 4 se creó, consultó, modificó y eliminó; permanecieron los dos registros previos. Las operaciones REST distintas del GET están cubiertas por las pruebas automatizadas, no se presentan como capturas manuales.
 
-- La instalación de Django y DRF **no pudo ejecutarse en el entorno de preparación** porque no había conexión al índice de paquetes; por ello **no se han ejecutado** `manage.py check`, `migrate`, `test` ni el servidor aquí.
-- No se ha instalado ni iniciado MySQL 8.4 en el PC del estudiante ni se han ejecutado scripts SQL contra un servidor real; la contraseña privada debe fijarse localmente.
-- No se ha publicado un repositorio en GitHub: necesitas tu cuenta o enlazar el repositorio existente.
-- No se han generado capturas de pantalla simuladas. Se deben capturar resultados reales tras ejecutar los pasos de `docs/EVIDENCIAS.md`.
+La revisión inicial del código fue estática en el entorno de preparación; la ejecución funcional se realizó posteriormente en Windows. El modelo y la migración originales se mantienen. El PDF [Evidencias EVA3](../Evidencias_EVA3_Christian_Saez.pdf) contiene las capturas de las comprobaciones.
 
-## Comandos finales que faltan en tu PC
-
-```powershell
-python -m pip install -r requirements.txt
-python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py migrate
-python manage.py showmigrations tasks
-python manage.py test -v 2
-python manage.py runserver
-```
-
-Antes ejecutar scripts SQL 01 a 03 con Workbench y completar DB_PASSWORD en .env; después ejecutar una secuencia manual GET/POST/PUT/PATCH/DELETE en `/api/tasks/`, ejecutar scripts SQL y hacer push a GitHub. Si un comando falla, revisar el error antes de declararlo completo.
+La publicación en el repositorio existente debe verificarse con GitHub después del push. Las cinco preguntas oficiales y la entrega segura del .env se gestionan por separado conforme a las instrucciones del docente.

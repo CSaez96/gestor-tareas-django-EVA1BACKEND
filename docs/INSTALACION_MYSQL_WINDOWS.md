@@ -73,7 +73,7 @@ Los tests crean **temporalmente** `test_gestor_tareas_db` y luego la eliminan; n
 - Interfaz web: <http://127.0.0.1:8000/>
 - API REST: <http://127.0.0.1:8000/api/>
 - CRUD de tareas: <http://127.0.0.1:8000/api/tasks/>
-- Django Admin: <http://127.0.0.1:8000/admin/> (opcional crear admin con `python manage.py createsuperuser`)
+- Django Admin: <http://127.0.0.1:8000/admin/> (crear cuenta Django con `python manage.py createsuperuser` si no existe)
 
 En Workbench, ejecuta `scripts/sql/04_mysql_consultas_evidencia.sql` para confirmar que `tasks_task` se ha creado y contiene los registros guardados desde Django. En API sigue `docs/API.md` para verificar GET/POST/PUT/PATCH/DELETE.
 
