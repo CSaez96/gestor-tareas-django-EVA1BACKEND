@@ -10,13 +10,13 @@
 <header class="topbar"><nav class="shell nav" aria-label="Principal">
 <a class="brand" href="{% url 'welcome' %}"><span class="brand-mark" aria-hidden="true">✓</span> Gestor<span class="brand-accent">.</span></a>
 <div class="nav-links"><a href="{% url 'welcome' %}">Inicio</a>
-{% if user.is_authenticated %}<a href="{% url 'task_manager' %}">Tareas</a><a href="{% url 'about' %}">Proyecto</a><a href="{% url 'api-root' %}">API REST</a>{% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-<span class="user-name">{{ user.get_username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn secondary small" type="submit">Cerrar sesión</button></form>
+{% if user.is_authenticated %}{% if perms.tasks.view_task %}<a href="{% url 'task_manager' %}">Tareas</a>{% endif %}<a href="{% url 'about' %}">Proyecto</a>{% if perms.tasks.view_task %}<a href="{% url 'api-root' %}">API REST</a>{% endif %}<a href="{% url 'schema-swagger-ui' %}">Swagger</a><a href="{% url 'schema-redoc' %}">ReDoc</a>{% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+<span class="user-name">{{ user.get_username }} · {% if user.is_superuser %}Superusuario{% else %}{% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}Sin grupo{% endfor %}{% endif %}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn secondary small" type="submit">Cerrar sesión</button></form>
 {% else %}<a class="btn small" href="{% url 'login' %}">Iniciar sesión</a>{% endif %}</div>
 </nav></header>
 <main id="main" class="shell main">
 {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
 {% block content %}{% endblock %}
 </main>
-<footer class="shell footer"><span>Gestor de tareas · Programación Backend</span><span>Evaluación 3 · Django + MySQL</span></footer>
+<footer class="shell footer"><span>Gestor de tareas · Programación Backend</span><span>Evaluación 4 · Django + MySQL</span></footer>
 </body></html>

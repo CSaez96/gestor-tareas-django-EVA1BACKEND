@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.test import Client
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import resolve
@@ -55,6 +57,8 @@ class TaskModelTests(TestCase):
 class TaskWebTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="evaluador", password="Prueba-local-29!x")
+        call_command("setup_roles", verbosity=0)
+        self.user.groups.add(Group.objects.get(name="Administrador"))
         self.client.force_login(self.user)
 
     def test_inicio_sin_registros(self):
@@ -170,6 +174,8 @@ class TaskAPITests(APITestCase):
     def setUp(self):
         self.list_url = reverse("task-list")
         self.user = get_user_model().objects.create_user(username="api_evaluador", password="Prueba-local-29!x")
+        call_command("setup_roles", verbosity=0)
+        self.user.groups.add(Group.objects.get(name="Administrador"))
         self.client.force_authenticate(user=self.user)
 
     def test_api_requiere_autenticacion(self):

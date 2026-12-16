@@ -1,6 +1,7 @@
-# Evaluación 3 — dependencias para MySQL 8.4 LTS (Windows)
+# Evaluación 4 — dependencias para MySQL 8.4 LTS (Windows)
 Django>=5.2,<6.0
 djangorestframework>=3.16,<4.0
 django-widget-tweaks>=1.5,<2.0
 python-dotenv>=1.0,<2.0
 mysqlclient>=2.2.8,<3.0
+drf-yasg>=1.21.12,<2.0

@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Acceso denegado{% endblock %}
+{% block content %}<section class="panel narrow"><p class="eyebrow">ERROR 403</p><h1>Acceso denegado</h1><p>Tu usuario no tiene el permiso necesario para realizar esta acción. Solicita acceso al administrador.</p><a class="btn secondary" href="{% url 'welcome' %}">Volver al inicio</a></section>{% endblock %}

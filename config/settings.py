@@ -1,4 +1,4 @@
-"""Configuración de la Evaluación 3: Django + DRF y variables de entorno."""
+"""Configuración de la Evaluación 4: Django + DRF y variables de entorno."""
 import os
 from pathlib import Path
 
@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_yasg",
     "widget_tweaks",
     "tasks",
 ]
@@ -116,3 +117,17 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "task_manager"
 LOGOUT_REDIRECT_URL = "welcome"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Swagger usa el login de la aplicación; Basic Auth solo para pruebas locales/HTTPS.
+SWAGGER_SETTINGS = {
+    "USE_SESSION_AUTH": False,
+    "SECURITY_DEFINITIONS": {"Basic": {"type": "basic"}},
+    "VALIDATOR_URL": None,
+    "PERSIST_AUTH": False,
+}
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+# Activar cookies Secure al desplegar mediante HTTPS; localmente permanecen desactivadas.
+SESSION_COOKIE_SECURE = os.getenv("DJANGO_SECURE_COOKIES", "False").lower() in ("true", "1")
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE

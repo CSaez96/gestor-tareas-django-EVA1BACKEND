@@ -1,5 +1,5 @@
-"""Interfaz web de EVA3: vistas genéricas nativas de Django."""
-from django.contrib.auth.mixins import LoginRequiredMixin
+"""Interfaz web de EVA4: vistas genéricas nativas de Django."""
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q
 from django.shortcuts import render
@@ -18,7 +18,8 @@ class AboutView(LoginRequiredMixin, TemplateView):
     template_name = "tasks/about.html"
 
 
-class TaskListView(LoginRequiredMixin, ListView):
+class TaskListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    permission_required = "tasks.view_task"
     model = Task
     context_object_name = "tasks"
     template_name = "tasks/task_list.html"
@@ -33,13 +34,15 @@ class TaskListView(LoginRequiredMixin, ListView):
         return context
 
 
-class TaskDetailView(LoginRequiredMixin, DetailView):
+class TaskDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
+    permission_required = "tasks.view_task"
     model = Task
     context_object_name = "task"
     template_name = "tasks/task_detail.html"
 
 
-class TaskCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+class TaskCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
+    permission_required = ("tasks.view_task", "tasks.add_task")
     model = Task
     form_class = TaskForm
     template_name = "tasks/task_form.html"
@@ -48,7 +51,8 @@ class TaskCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     extra_context = {"page_title": "Nueva tarea", "submit_label": "Crear tarea"}
 
 
-class TaskUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class TaskUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, UpdateView):
+    permission_required = ("tasks.view_task", "tasks.change_task")
     model = Task
     form_class = TaskForm
     template_name = "tasks/task_form.html"
@@ -57,7 +61,8 @@ class TaskUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     extra_context = {"page_title": "Editar tarea", "submit_label": "Guardar cambios"}
 
 
-class TaskDeleteView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
+class TaskDeleteView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, DeleteView):
+    permission_required = ("tasks.view_task", "tasks.delete_task")
     model = Task
     context_object_name = "task"
     template_name = "tasks/task_confirm_delete.html"
@@ -69,3 +74,7 @@ class TaskDeleteView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
 
 def custom_404(request, exception):
     return render(request, "404.html", status=404)
+
+
+def custom_403(request, exception):
+    return render(request, "403.html", status=403)
